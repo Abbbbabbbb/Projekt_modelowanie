@@ -18,9 +18,6 @@ import numpy as np
 snapshots = np.load("results/snapshots.npy")
 times = np.load("results/times.npy")
 
-Poniższa animacja przedstawia zmianę rozkładu temperatury
-w badanym obszarze w kolejnych chwilach symulacji.
-
 ```{python}
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
