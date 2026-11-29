@@ -81,7 +81,7 @@ times=[0.0]
 
 for step in range(1,n_steps1+1):
 
-    solver.advance(n_steps=1,mu_coeff=(mu_x,mu_y))
+    solver.advance(n_steps=1,mu_coeff=(mu_x1,mu_y1))
     snapshots.append(solver.advectee.get().copy())
     times.append(step*dt1)
 
