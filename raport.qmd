@@ -1,0 +1,67 @@
+---
+title: "Symulacja przewodnictwa cieplnego 2D"
+author: "Imię i nazwisko"
+format:
+  pdf:
+    toc: true
+  html:
+    toc: true
+jupyter: python3
+---
+
+Wyniki symulacji
+
+```{python}
+import numpy as np
+
+snapshots = np.load("results/snapshots.npy")
+times = np.load("results/times.npy")
+
+Poniższa animacja przedstawia zmianę rozkładu temperatury
+w badanym obszarze w kolejnych chwilach symulacji.
+
+```{python}
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from IPython.display import HTML
+
+fig, ax = plt.subplots(figsize=(7, 6))
+
+im = ax.imshow(
+    snapshots[0].T,
+    origin="lower",
+    extent=[0, Lx, 0, Ly],
+    aspect="equal",
+    cmap="inferno",
+    vmin=0,
+    vmax=T_0,
+    animated=True
+)
+
+cbar = plt.colorbar(im, ax=ax)
+cbar.set_label(f"Temperatura [{SI.celsius:~P}]")
+
+ax.xaxis.set_units(SI.mm)
+ax.yaxis.set_units(SI.mm)
+ax.set_xlabel(f"x [{ax.xaxis.units:~P}]")
+ax.set_ylabel(f"y [{ax.yaxis.units:~P}]")
+
+title = ax.set_title("2D advection: t = 0.00")
+
+def update(frame):
+    im.set_data(snapshots[frame].T)
+    title.set_text(f"Czas: t = {times[frame]:.2f}")
+    return im, title
+
+animation = FuncAnimation(
+    fig,
+    update,
+    frames=len(snapshots),
+    interval=30,
+    blit=True
+)
+
+plt.close(fig)
+
+HTML(animation.to_jshtml())
+```
