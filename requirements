@@ -2,3 +2,5 @@ PyMPDATA
 pint
 numpy
 matplotlib
+ipython
+nbconvert
