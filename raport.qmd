@@ -59,7 +59,7 @@ SI.setup_matplotlib()
 u1=0.3
 v1=0.3
 dt1=0.01
-t_end1=5.0
+t_end1=1.0
 n_steps1=int(t_end1/dt1)
 alpha_x1=0.15
 alpha_y1=0.1
@@ -88,7 +88,7 @@ for step in range(1,n_steps1+1):
 snapshots=np.array(snapshots)
 times=np.array(times)
 
-fig, ax = plt.subplots(figsize=(7, 6))
+fig, ax = plt.subplots(figsize=(7, 6), dpi=80)
 
 im = ax.imshow(
     snapshots[0].T,
