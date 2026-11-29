@@ -25,6 +25,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements
 
+      - name: Wskazanie Pythona dla Quarto
+        shell: pwsh
+        run: |
+            $pythonPath = (python -c "import sys; print(sys.executable)").Trim()
+            "QUARTO_PYTHON=$pythonPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+            python -c "import yaml, jupyter, IPython; print('Python i wymagane biblioteki są dostępne')"
+            python -m jupyter kernelspec list
+
       - name: Instalacja Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
