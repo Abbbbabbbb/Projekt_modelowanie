@@ -5,3 +5,5 @@ matplotlib
 ipython
 nbconvert
 ipykernel
+jupyter
+PyYAML
