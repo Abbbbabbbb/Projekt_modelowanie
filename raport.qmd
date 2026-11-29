@@ -57,7 +57,7 @@ u1=0.3
 v1=0.3
 dt1=0.01
 t_end1=5.0
-n_steps1=int(t_end / dt)
+n_steps1=int(t_end1/dt)
 alpha_x1=0.15
 alpha_y1=0.1
 mu_x1=alpha_x1*dt/dx**2
@@ -76,7 +76,7 @@ solver=Solver(stepper=stepper,advectee=advectee,advector=advector)
 snapshots=[solver.advectee.get().copy()]
 times=[0.0]
 
-for step in range(1,n_steps+1):
+for step in range(1,n_steps1+1):
 
     solver.advance(n_steps=1,mu_coeff=(mu_x,mu_y))
     snapshots.append(solver.advectee.get().copy())
@@ -105,7 +105,7 @@ ax.xaxis.set_units(SI.mm)
 ax.yaxis.set_units(SI.mm)
 ax.set_xlabel(f"x [{ax.xaxis.units:~P}]")
 ax.set_ylabel(f"y [{ax.yaxis.units:~P}]")
-title = ax.set_title("2D advection: t = 0.00")
+title = ax.set_title("Czas: t = 0.00")
 
 def update(frame):
 
