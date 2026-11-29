@@ -35,6 +35,9 @@ import pint
 from matplotlib.animation import FuncAnimation
 from IPython.display import HTML
 
+from PyMPDATA import Options, Stepper, Solver, ScalarField, VectorField
+from PyMPDATA.boundary_conditions import Periodic
+
 SI = pint.UnitRegistry()
 
 Lx=10.0
