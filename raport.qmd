@@ -24,6 +24,9 @@ Prędkości w kierunkach x-y mają wartości u=v=0.3 mm/s,
 natomiast stałe dyfuzji wynoszą odpowiednio
 αx=0.15 mm²/s i αy=0.1 mm²/s.
 
+Poniższa animacja przedstawia zmianę rozkładu temperatury
+w czasie 5 sekund.
+
 ```{python}
 import numpy as np
 import matplotlib.pyplot as plt
@@ -32,24 +35,56 @@ import pint
 from matplotlib.animation import FuncAnimation
 from IPython.display import HTML
 
-# Wczytanie wyników symulacji
-snapshots = np.load("results/snapshots.npy")
-times = np.load("results/times.npy")
-
-# Parametry symulacji – dostosuj do rzeczywistych wartości
-Lx = 10
-Ly = 10
-T_0 = 70
-
 SI = pint.UnitRegistry()
-```
 
-## Ewolucja temperatury w czasie
+Lx=10.0
+Ly=10.0
+nx=100
+ny=100
+dx=Lx/nx
+dy=Ly/ny
+x=(np.arange(nx)+0.5)*dx
+y=(np.arange(ny)+0.5)*dy
+X,Y=np.meshgrid(x,y,indexing="ij")
 
-Poniższa animacja przedstawia zmianę rozkładu temperatury
-w badanym obszarze.
+T_0=70
+T_init=np.full((nx,nx),0.0)
+T_init[40:60, 40:60]=70.0
 
-```{python}
+SI.setup_matplotlib()
+
+u1=0.3
+v1=0.3
+dt1=0.01
+t_end1=5.0
+n_steps1=int(t_end / dt)
+alpha_x1=0.15
+alpha_y1=0.1
+mu_x1=alpha_x1*dt/dx**2
+mu_y1=alpha_y1*dt/dy**2
+Cx1=u1*dt1/dx
+Cy1=v1*dt1/dy
+
+options=Options(n_iters=2, non_zero_mu_coeff=True)
+stepper=Stepper(options=options,grid=(nx,ny))
+halo=options.n_halo
+
+advectee=ScalarField(data=T_init.copy(),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+advector=VectorField(data=(np.full((nx+1,ny),Cx1),np.full((nx,ny+1),Cy1)),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+solver=Solver(stepper=stepper,advectee=advectee,advector=advector)
+
+snapshots=[solver.advectee.get().copy()]
+times=[0.0]
+
+for step in range(1,n_steps+1):
+
+    solver.advance(n_steps=1,mu_coeff=(mu_x,mu_y))
+    snapshots.append(solver.advectee.get().copy())
+    times.append(step*dt)
+
+snapshots=np.array(snapshots)
+times=np.array(times)
+
 fig, ax = plt.subplots(figsize=(7, 6))
 
 im = ax.imshow(
@@ -70,12 +105,16 @@ ax.xaxis.set_units(SI.mm)
 ax.yaxis.set_units(SI.mm)
 ax.set_xlabel(f"x [{ax.xaxis.units:~P}]")
 ax.set_ylabel(f"y [{ax.yaxis.units:~P}]")
-
 title = ax.set_title("2D advection: t = 0.00")
 
 def update(frame):
+
     im.set_data(snapshots[frame].T)
-    title.set_text(f"Czas: t = {times[frame]:.2f}")
+
+    title.set_text(
+        f"Czas: t = {times[frame]:.2f}"
+    )
+
     return im, title
 
 animation = FuncAnimation(
@@ -89,4 +128,10 @@ animation = FuncAnimation(
 plt.close(fig)
 
 HTML(animation.to_jshtml())
+
 ```
+
+## Ewolucja temperatury w czasie
+
+
+
