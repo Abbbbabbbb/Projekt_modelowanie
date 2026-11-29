@@ -27,8 +27,6 @@ jobs:
 
       - name: Uruchomienie notebooka
         run: |
-          jupyter nbconvert `
-            --to notebook `
-            --execute Projekt2D.ipynb `
-            --output executed_Projekt2D.ipynb
+          python -m ipykernel install --user --name python3
+          jupyter nbconvert --to notebook --execute Projekt2D.ipynb --output executed_Projekt2D.ipynb
 
