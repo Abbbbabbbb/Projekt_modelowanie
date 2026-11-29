@@ -57,11 +57,11 @@ u1=0.3
 v1=0.3
 dt1=0.01
 t_end1=5.0
-n_steps1=int(t_end1/dt)
+n_steps1=int(t_end1/dt1)
 alpha_x1=0.15
 alpha_y1=0.1
-mu_x1=alpha_x1*dt/dx**2
-mu_y1=alpha_y1*dt/dy**2
+mu_x1=alpha_x1*dt1/dx**2
+mu_y1=alpha_y1*dt1/dy**2
 Cx1=u1*dt1/dx
 Cy1=v1*dt1/dy
 
@@ -80,7 +80,7 @@ for step in range(1,n_steps1+1):
 
     solver.advance(n_steps=1,mu_coeff=(mu_x,mu_y))
     snapshots.append(solver.advectee.get().copy())
-    times.append(step*dt)
+    times.append(step*dt1)
 
 snapshots=np.array(snapshots)
 times=np.array(times)
