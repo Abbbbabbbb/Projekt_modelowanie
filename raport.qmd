@@ -7,25 +7,16 @@ format:
   html:
     toc: true
 jupyter: python3
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
-Rozważamy równanie przewodnictwa cieplnego jako równanie
-adwekcji-dyfuzji w dwóch wymiarach.
-
-Wstępna analiza, mająca na celu sprawdzenie metody,
-jest przeprowadzana na siatce 10x10 mm z krokiem
-przestrzennym dx=0.1 mm i krokiem czasowym dt=0.01 s.
-
-W stanie początkowym mamy obszar kwadratu o rozmiarach
-2x2 mm i temperaturze T=70°C, natomiast pozostały obszar
-ma temperaturę T=0°C.
-
-Prędkości w kierunkach x-y mają wartości u=v=0.3 mm/s,
-natomiast stałe dyfuzji wynoszą odpowiednio
-αx=0.15 mm²/s i αy=0.1 mm²/s.
-
-Poniższa animacja przedstawia zmianę rozkładu temperatury
-w czasie 5 sekund.
+Rozważamy równanie przewodnictwa cieplnego jako równanie adwekcji-dyfuzji w dwóch wymiarach. Wstępna analiza, mająca na celu sprawdzenie metody,
+jest przeprowadzana na siatce 10x10 mm z krokiem przestrzennym dx=0.1 mm i krokiem czasowym dt=0.01 s. W stanie początkowym mamy obszar kwadratu 
+o rozmiarach 2x2 mm i temperaturze T=70°C, natomiast pozostały obszar ma temperaturę T=0°C. Prędkości w kierunkach x-y mają wartości u=v=0.3 mm/s,
+natomiast stałe dyfuzji wynoszą odpowiednio αx=0.15 mm²/s i αy=0.1 mm²/s. Poniższa animacja przedstawia zmianę rozkładu temperatury w czasie 5 sekund.
 
 ```{python}
 import numpy as np
@@ -134,7 +125,295 @@ HTML(animation.to_jshtml())
 
 ```
 
-## Ewolucja temperatury w czasie
+Następnie badamy zbieżność kroku czasowego i przestrzennego osobno dla samej adwekcji oraz samej dyfuzji. Wyniki prezentują wykresy poniżej.
+
+```{python}
+T_0_1=20.0
+x0=3.0
+y0=4.0
+sigma=0.5
+
+u=1
+v=1
+t_end=3.0
+dt_val=[0.024,0.02,0.015,0.01]
+difference_t=[]
+sol_t=[]
+
+T_init=T_0_1*np.exp(-((X-x0)**2+(Y-y0)**2)/(2*sigma**2))
+T_analitic=T_0_1*np.exp(-((X-x0-u*t_end)**2+(Y-y0-v*t_end)**2)/(2*sigma**2))
 
 
+for dt in dt_val:
 
+    n_steps=round(t_end/dt)
+
+
+    Cx=u*dt/dx
+    Cy=v*dt/dy
+
+    options=Options(n_iters=1)
+    stepper=Stepper(options=options,grid=(nx,ny))
+    halo=options.n_halo
+
+    advectee=ScalarField(data=T_init.copy(),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    advector=VectorField(data=(np.full((nx+1,ny),Cx),np.full((nx,ny+1),Cy)),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    solver=Solver(stepper=stepper,advectee=advectee,advector=advector)
+
+    for step in range(n_steps):
+        solver.advance(n_steps=1)
+
+    T_num=solver.advectee.get().copy()
+    sol_t.append(T_num)
+    diff_t=np.sqrt(np.mean((T_num-T_analitic)**2))
+
+    difference_t.append(diff_t)
+
+plt.figure(figsize=(7, 5))
+
+plt.plot(
+    dt_val,
+    difference_t,
+    "o-"
+)
+
+plt.xlabel("Krok czasowy dt [s]")
+plt.ylabel("RMSE")
+plt.title("Zbieżność dla kroku czasowego - adwekcja")
+plt.gca().invert_xaxis()
+
+plt.grid(True, which="both")
+
+
+plt.show()
+
+T_0=20.0
+x0=3.0
+y0=4.0
+sigma=0.5
+
+u=1
+v=1
+
+dt=0.01
+t_end=3.0
+
+difference_x=[]
+sol_x=[]
+
+Lx=10
+Ly=10
+nx_val=[50,80,100,200]
+
+for nx in nx_val:
+
+    ny=nx
+
+    dx=Lx/nx
+    dy=Ly/ny
+
+    x=(np.arange(nx)+0.5)*dx
+    y=(np.arange(ny)+0.5)*dy
+    X,Y=np.meshgrid(x,y,indexing="ij")
+    T_init=T_0*np.exp(-((X-x0)**2+(Y-y0)**2)/(2*sigma**2))
+    T_analitic=T_0*np.exp(-((X-x0-u*t_end)**2+(Y-y0-v*t_end)**2)/(2*sigma**2))
+
+    n_steps=round(t_end/dt)
+
+    Cx=u*dt/dx
+    Cy=v*dt/dx
+
+    options=Options(n_iters=1)
+    stepper=Stepper(options=options,grid=(nx,ny))
+    halo=options.n_halo
+
+    advectee=ScalarField(data=T_init.copy(),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    advector=VectorField(data=(np.full((nx+1,ny),Cx),np.full((nx,ny+1),Cy)),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    solver=Solver(stepper=stepper,advectee=advectee,advector=advector)
+
+    for step in range(n_steps):
+        solver.advance(n_steps=1)
+
+    T_num=solver.advectee.get().copy()
+    sol_x.append(T_num)
+    diff_x=np.sqrt(np.mean((T_num-T_analitic)**2))
+
+    difference_x.append(diff_x)
+
+Dx=[]
+for i in range(0,4):
+  Dx.append(Lx/nx_val[i])
+
+
+plt.figure(figsize=(7, 5))
+
+plt.plot(
+    Dx,
+    difference_x,
+    "o-"
+)
+
+plt.xlabel("Krok przestrzenny dx [mm]")
+plt.ylabel("RMSE")
+plt.title("Zbieżność dla kroku przestrzennego - adwekcja")
+plt.gca().invert_xaxis()
+
+plt.grid(True, which="both")
+
+plt.show()
+
+T_0=20.0
+x0=3.0
+y0=4.0
+sigma=0.5
+
+u=0.0
+v=0.0
+
+alpha_x=0.05
+alpha_y=0.05
+
+Lx=10.0
+Ly=10.0
+nx=100
+ny=100
+dx=Lx/nx
+dy=Ly/ny
+x=(np.arange(nx)+0.5)*dx
+y=(np.arange(ny)+0.5)*dy
+X,Y=np.meshgrid(x,y,indexing="ij")
+
+
+t_end=1.0
+dt_val=[0.024,0.02,0.015,0.01]
+difference_tadv=[]
+sol_tadv=[]
+
+
+T_init=T_0*np.exp(-((X-x0)**2+(Y-y0)**2)/(2*sigma**2))
+T_analitic=T_0*sigma**2/np.sqrt((sigma**2+2*alpha_x*t_end)*(sigma**2+2*alpha_y*t_end))*np.exp(-(X-x0)**2/(2*(sigma**2+2*alpha_x*t_end))-(Y-y0)**2/(2*(sigma**2+2*alpha_y*t_end)))
+
+
+for dt in dt_val:
+
+    n_steps=round(t_end/dt)
+
+    Cx=u*dt/dx
+    Cy=v*dt/dx
+
+    mu_x=alpha_x*dt/dx**2
+    mu_y=alpha_y*dt/dy**2
+
+    options=Options(n_iters=2,non_zero_mu_coeff=True)
+    stepper=Stepper(options=options,grid=(nx, ny))
+    halo=options.n_halo
+
+    advectee=ScalarField(data=T_init.copy(),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    advector=VectorField(data=(np.full((nx+1,ny),Cx),np.full((nx,ny+1),Cy)),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    solver=Solver(stepper=stepper,advectee=advectee,advector=advector)
+
+    for step in range(n_steps):
+        solver.advance(n_steps=1,mu_coeff=(mu_x,mu_y))
+
+    T_num=solver.advectee.get().copy()
+    sol_tadv.append(T_num)
+    diff_tadv=np.sqrt(np.mean((T_num-T_analitic)**2))
+
+    difference_tadv.append(diff_tadv)
+
+plt.figure(figsize=(7, 5))
+
+plt.plot(
+    dt_val,
+    difference_tadv,
+    "o-",
+)
+
+plt.xlabel("Krok czasowy dt [s]")
+plt.ylabel("RMSE")
+plt.title("Zbieżność dla kroku czasowego - dyfuzja")
+plt.gca().invert_xaxis()
+
+plt.grid(True, which="both")
+
+
+plt.show()
+
+T_0=20.0
+x0=3.0
+y0=4.0
+sigma=0.5
+
+u=0.0
+v=0.0
+
+dt=0.01
+t_end=3.0
+
+difference_xadv=[]
+sol_xadv=[]
+
+Lx=10
+Ly=10
+nx_val=[50,64,80,100]
+
+
+for nx in nx_val:
+
+    ny=nx
+
+    dx=Lx/nx
+    dy=Ly/ny
+
+    x=(np.arange(nx)+0.5)*dx
+    y=(np.arange(ny)+0.5)*dy
+    X,Y=np.meshgrid(x,y,indexing="ij")
+    T_init=T_0*np.exp(-((X-x0)**2+(Y-y0)**2)/(2*sigma**2))
+    T_analitic=T_0*sigma**2/np.sqrt((sigma**2+2*alpha_x*t_end)*(sigma**2+2*alpha_y*t_end))*np.exp(-(X-x0)**2/(2*(sigma**2+2*alpha_x*t_end))-(Y-y0)**2/(2*(sigma**2+2*alpha_y*t_end)))
+
+    n_steps=round(t_end/dt)
+
+    Cx=u*dt/dx
+    Cy=v*dt/dx
+
+    options=Options(n_iters=2,non_zero_mu_coeff=True)
+    stepper=Stepper(options=options,grid=(nx,ny))
+    halo=options.n_halo
+
+    advectee=ScalarField(data=T_init.copy(),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    advector=VectorField(data=(np.full((nx+1,ny),Cx),np.full((nx,ny+1),Cy)),halo=halo,boundary_conditions=(Periodic(),Periodic()))
+    solver=Solver(stepper=stepper,advectee=advectee,advector=advector)
+
+    for step in range(n_steps):
+        solver.advance(n_steps=1,mu_coeff=(mu_x,mu_y))
+
+    T_num=solver.advectee.get().copy()
+    sol_xadv.append(T_num)
+    diff_xadv=np.sqrt(np.mean((T_num-T_analitic)**2))
+
+    difference_xadv.append(diff_xadv)
+
+Dx_adv=[]
+for i in range(0,4):
+  Dx_adv.append(Lx/nx_val[i])
+
+plt.figure(figsize=(7, 5))
+
+plt.plot(
+    Dx_adv,
+    difference_xadv,
+    "o-"
+)
+
+plt.xlabel("Krok przestrzenny dx [mm]")
+plt.ylabel("RMSE")
+plt.title("Zbieżność dla kroku przestrzennego - dyfuzja")
+plt.gca().invert_xaxis()
+
+plt.grid(True, which="both")
+
+plt.show()
+
+```
+
+Badając powyższe wykresy możemy zauważyć
