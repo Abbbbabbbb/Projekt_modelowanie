@@ -1,6 +1,6 @@
 ---
 title: "Symulacja przewodnictwa cieplnego 2D"
-author: "Imię i nazwisko"
+author: "Kamil Janas"
 format:
   pdf:
     toc: true
@@ -17,8 +17,8 @@ execute:
 
 Rozważamy równanie przewodnictwa cieplnego jako równanie adwekcji-dyfuzji w dwóch wymiarach. Wstępna analiza, mająca na celu sprawdzenie metody,
 jest przeprowadzana na siatce 10x10 mm z krokiem przestrzennym dx=0.1 mm i krokiem czasowym dt=0.01 s. W stanie początkowym mamy obszar kwadratu 
-o rozmiarach 2x2 mm i temperaturze T=70°C, natomiast pozostały obszar ma temperaturę T=0°C. Prędkości w kierunkach x-y mają wartości u=v=0.3 mm/s,
-natomiast stałe dyfuzji wynoszą odpowiednio αx=0.15 mm²/s i αy=0.1 mm²/s. Animacja nr 1 przedstawia zmianę rozkładu temperatury w czasie 5 sekund.
+o rozmiarach 2x2 mm i temperaturze $T$=70°C, natomiast pozostały obszar ma temperaturę $T$=0°C. Prędkości w kierunkach x-y mają wartości $u$=$v$=0.3 $\frac{\text{mm}}{\text{s}}$,
+natomiast stałe dyfuzji wynoszą odpowiednio $\alpha_x$=0.15 $\frac{\text{mm}^2}{\text{s}}$ i $\alpha_y$=0.1 $\frac{\text{mm}^2}{\text{s}}$. Animacja nr 1 przedstawia zmianę rozkładu temperatury w czasie 5 sekund.
 
 :::
 
@@ -136,7 +136,7 @@ HTML(animation.to_jshtml())
 
 ::: {.content-visible when-format="pdf"}
 
-Następnie badamy zbieżność kroku czasowego i przestrzennego osobno dla samej adwekcji oraz samej dyfuzji. Wyniki prezentują wykresy poniżej.
+Następnie sprawdzamy zbieżność kroku czasowego i przestrzennego osobno dla samej adwekcji oraz samej dyfuzji. Wyniki prezentują wykresy poniżej.
 
 ```{python}
 T_0_1=20.0
@@ -180,7 +180,7 @@ for dt in dt_val:
 
     difference_t.append(diff_t)
 
-plt.figure(figsize=(4, 3))
+plt.figure(figsize=(6, 5))
 
 plt.plot(
     dt_val,
@@ -332,7 +332,7 @@ for dt in dt_val:
 
     difference_tadv.append(diff_tadv)
 
-plt.figure(figsize=(4, 3))
+plt.figure(figsize=(6, 5))
 
 plt.plot(
     dt_val,
@@ -408,7 +408,7 @@ Dx_adv=[]
 for i in range(0,4):
   Dx_adv.append(Lx/nx_val[i])
 
-plt.figure(figsize=(4, 3))
+plt.figure(figsize=(6, 5))
 
 plt.plot(
     Dx_adv,
@@ -430,7 +430,7 @@ plt.show()
 
 Powyższe wykresy ukazują stsndardowe zachowanie zbieżności - dla czystej adwekcji przy rosnącym zarówno kroku czasowym jak i przestrzennym średni błąd kwadratowy rośnie i podobnie to samo obserwujemy dla czystej dyfuzji, przy czym wartości błędu dla różnych kroków czasowych są znacznie mniejsze, niż w adwekcji.
 
-Następnie badamy wpływ wartości współczynnika przewodnictwa cieplnego $k$ na otrzymane rozwiązanie. Animacja nr 2 przedstawia rozwiązanie w czasie dla wartości $k$ - 0.01, 0.1 oraz 0.5 $\frac{W}{m \cdot K}$.
+Następnie badamy wpływ wartości współczynnika przewodnictwa cieplnego $k$ na otrzymane rozwiązanie. Animacja nr 2 przedstawia rozwiązanie w czasie dla wartości $k$ - 0.01 $\frac{\text{W}}{\text{m} \cdot \text{K}}$, 0.1 $\frac{\text{W}}{\text{m} \cdot \text{K}}$ oraz 0.5 $\frac{\text{W}}{\text{m} \cdot \text{K}}$.
 
 :::
 
@@ -706,7 +706,7 @@ HTML(ani.to_jshtml())
 
 Dla małej wartości liczby Pecleta zauważamy głównie proces dyfuzji cieplnej, bez zauważalnej adwekcji, natomiast dla wysokiej wartości dominuje adwekcyjne unoszenie.
 
-Ostatnim testem jest sprawdzenie rozwiązania dla rzeczywistych warunków. Poprzez dobrane wartości parametrów dyfuzji oraz prędkości unoszenia symulujemy dyfuzję cieplną podczas unoszenia masy wody w kanale wykonanym z drewna dębowego. Masa wody porusza się w kierunku osi x z prędkością $u=0.7 \frac{mm}{s}$. Parametry wody to $c_w$= 4200 $\frac{J}{kg \cdot K}$, $\rho$=1000 $\frac{kg}{m^3}$ k=0.0.6 $\frac{W}{m \cdot K}$, natomiast dla suchego drewna dębowego $c_w$= 1600 $\frac{J}{kg \cdot K}$, $\rho$=950 $\frac{kg}{m^3}$ k=0.18 $\frac{W}{m \cdot K}$.
+Ostatnim testem jest sprawdzenie rozwiązania dla rzeczywistych warunków. Poprzez dobrane wartości parametrów dyfuzji oraz prędkości unoszenia symulujemy dyfuzję cieplną podczas unoszenia masy wody w kanale wykonanym z drewna dębowego. Masa wody porusza się w kierunku osi x z prędkością $u$=0.7 $\frac{\text{mm}}{\text{s}}$. Parametry wody to $c_w$= 4200 $\frac{\text{J}}{\text{kg} \cdot \text{K}}$, $\rho$=1000 $\frac{\text{kg}}{\text{m}^3}$ k=0.6 $\frac{\text{W}}{\text{m} \cdot \text{K}}$, natomiast dla suchego drewna dębowego $c_w$= 1600 $\frac{\text{J}}{\text{kg} \cdot \text{K}}$, $\rho$=950 $\frac{\text{kg}}{\text{m}^3}$ k=0.18 $\frac{\text{W}}{\text{m} \cdot \text{K}}$.
 
 :::
 
