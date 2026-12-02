@@ -18,11 +18,13 @@ execute:
 Rozważamy równanie przewodnictwa cieplnego jako równanie adwekcji-dyfuzji w dwóch wymiarach. Wstępna analiza, mająca na celu sprawdzenie metody,
 jest przeprowadzana na siatce 10x10 mm z krokiem przestrzennym dx=0.1 mm i krokiem czasowym dt=0.01 s. W stanie początkowym mamy obszar kwadratu 
 o rozmiarach 2x2 mm i temperaturze T=70°C, natomiast pozostały obszar ma temperaturę T=0°C. Prędkości w kierunkach x-y mają wartości u=v=0.3 mm/s,
-natomiast stałe dyfuzji wynoszą odpowiednio αx=0.15 mm²/s i αy=0.1 mm²/s. Poniższa animacja przedstawia zmianę rozkładu temperatury w czasie 5 sekund.
+natomiast stałe dyfuzji wynoszą odpowiednio αx=0.15 mm²/s i αy=0.1 mm²/s. Animacja nr 1 przedstawia zmianę rozkładu temperatury w czasie 5 sekund.
 
 :::
 
 ::: {.content-visible when-format="html"}
+
+Animacja nr 1
 
 ```{python}
 import numpy as np
@@ -85,7 +87,7 @@ for step in range(1,n_steps1+1):
 snapshots=np.array(snapshots)
 times=np.array(times)
 
-fig, ax = plt.subplots(figsize=(4, 3), dpi=80)
+fig, ax = plt.subplots(figsize=(7, 6), dpi=80)
 
 im = ax.imshow(
     snapshots[0].T,
@@ -426,13 +428,15 @@ plt.show()
 ```
 
 
-Badając powyższe wykresy możemy zauważyć typowe zachowanie zbieżności - dla czystej adwekcji przy rosnącym zarówno kroku czasowym jak i przestrzennym średni błąd kwadratowy rośnie i podobnie to samo obserwujemy dla czystej dyfuzji, przy czym wartości błędu dla różnych kroków czasowych są znacznie mniejsze, niż w adwekcji.
+Powyższe wykresy ukazują stsndardowe zachowanie zbieżności - dla czystej adwekcji przy rosnącym zarówno kroku czasowym jak i przestrzennym średni błąd kwadratowy rośnie i podobnie to samo obserwujemy dla czystej dyfuzji, przy czym wartości błędu dla różnych kroków czasowych są znacznie mniejsze, niż w adwekcji.
 
-Następnie badamy wpływ wartości współczynnika przewodnictwa cieplnego $k$ na otrzymane rozwiązanie. Animacja przedstawia rozwiązanie w czasie dla wartości $k$ - 0.01, 0.1 oraz 0.5 $\frac{W}{m \cdot K}$.
+Następnie badamy wpływ wartości współczynnika przewodnictwa cieplnego $k$ na otrzymane rozwiązanie. Animacja nr 2 przedstawia rozwiązanie w czasie dla wartości $k$ - 0.01, 0.1 oraz 0.5 $\frac{W}{m \cdot K}$.
 
 :::
 
 ::: {.content-visible when-format="html"}
+
+Animacja nr 2
 
 ```{python}
 T_init=np.full((nx,nx),0.0)
@@ -565,13 +569,15 @@ HTML(ani.to_jshtml())
 ```
 :::
 
-::: {.content-visible when-format="pdf"
+::: {.content-visible when-format="pdf"}
 
-Zauważalna jest wyraźna zmiana w tempie postępowania dyfuzji ciepła wraz ze zmieniającym się współczynnikiem przewodnictwa. Analogiczne porównanie wykonujemy dla różnych wartości liczby Pecleta. Liczba ta wyrażona jest jako $Pe=\frac{uL}{\mu}$, gdzie $u$ jest prędkością adwekcyjną, $L$ rozmiarem siatki (w kierunku $x$ oraz $y$ taki sam - 10 mm) a $\mu$ stałą dyfuzji. Liczba Pecleta pozwala na określenie stosunku między adwekcją a dyfuzją - gdy jest ona znacznie mniejsza niż 1, oznacza to iż dominuje dyfuzja, gdy jest znacznie większa niż 1 - adwekcja, natomiast gdy jest zbliżona do 1 oba procesy zachodzą w podobnym stopniu. Porównanie dla 3 różńych liczb Pecleta - 0.1, 1 i 100 prezentuje animacja
+Zauważalna jest wyraźna zmiana w tempie postępowania dyfuzji ciepła wraz ze zmieniającym się współczynnikiem przewodnictwa. Analogiczne porównanie wykonujemy dla różnych wartości liczby Pecleta. Liczba ta wyrażona jest jako $Pe=\frac{uL}{\mu}$, gdzie $u$ jest prędkością adwekcyjną, $L$ rozmiarem siatki (w kierunku $x$ oraz $y$ taki sam - 10 mm) a $\mu$ stałą dyfuzji. Liczba Pecleta pozwala na określenie stosunku między adwekcją a dyfuzją - gdy jest ona znacznie mniejsza niż 1, oznacza to iż dominuje dyfuzja, gdy jest znacznie większa niż 1 - adwekcja, natomiast gdy jest zbliżona do 1 oba procesy zachodzą w podobnym stopniu. Porównanie dla 3 różńych liczb Pecleta - 0.1, 1 i 100 prezentuje animacja nr 3.
 
 :::
 
-::: {.content-visible when-format="html"
+::: {.content-visible when-format="html"}
+
+Animacja nr 3
 
 ```{python}
 
@@ -696,7 +702,7 @@ HTML(ani.to_jshtml())
 ```
 :::
 
-::: {.content-visible when-format="pdf"
+::: {.content-visible when-format="pdf"}
 
 Dla małej wartości liczby Pecleta zauważamy głównie proces dyfuzji cieplnej, bez zauważalnej adwekcji, natomiast dla wysokiej wartości dominuje adwekcyjne unoszenie.
 
@@ -704,7 +710,9 @@ Ostatnim testem jest sprawdzenie rozwiązania dla rzeczywistych warunków. Poprz
 
 :::
 
-::: {.content-visible when-format="html"
+::: {.content-visible when-format="html"}
+
+Animacja nr 4
 
 ```{python}
 
@@ -763,7 +771,7 @@ for step in range(1,n_steps+1):
 snapshots=np.array(snapshots)
 times=np.array(times)
 
-fig, ax = plt.subplots(figsize=(4, 3), dpi=80)
+fig, ax = plt.subplots(figsize=(7, 6), dpi=80)
 
 im = ax.imshow(
     snapshots[0].T,
