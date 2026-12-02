@@ -13,10 +13,16 @@ execute:
   message: false
 ---
 
+::: {.content-visible when-format="pdf"}
+
 Rozważamy równanie przewodnictwa cieplnego jako równanie adwekcji-dyfuzji w dwóch wymiarach. Wstępna analiza, mająca na celu sprawdzenie metody,
 jest przeprowadzana na siatce 10x10 mm z krokiem przestrzennym dx=0.1 mm i krokiem czasowym dt=0.01 s. W stanie początkowym mamy obszar kwadratu 
 o rozmiarach 2x2 mm i temperaturze T=70°C, natomiast pozostały obszar ma temperaturę T=0°C. Prędkości w kierunkach x-y mają wartości u=v=0.3 mm/s,
 natomiast stałe dyfuzji wynoszą odpowiednio αx=0.15 mm²/s i αy=0.1 mm²/s. Poniższa animacja przedstawia zmianę rozkładu temperatury w czasie 5 sekund.
+
+:::
+
+::: {.content-visible when-format="html"}
 
 ```{python}
 import numpy as np
@@ -124,6 +130,9 @@ plt.close(fig)
 HTML(animation.to_jshtml())
 
 ```
+:::
+
+::: {.content-visible when-format="pdf"}
 
 Następnie badamy zbieżność kroku czasowego i przestrzennego osobno dla samej adwekcji oraz samej dyfuzji. Wyniki prezentują wykresy poniżej.
 
@@ -416,9 +425,14 @@ plt.show()
 
 ```
 
+
 Badając powyższe wykresy możemy zauważyć typowe zachowanie zbieżności - dla czystej adwekcji przy rosnącym zarówno kroku czasowym jak i przestrzennym średni błąd kwadratowy rośnie i podobnie to samo obserwujemy dla czystej dyfuzji, przy czym wartości błędu dla różnych kroków czasowych są znacznie mniejsze, niż w adwekcji.
 
 Następnie badamy wpływ wartości współczynnika przewodnictwa cieplnego $k$ na otrzymane rozwiązanie. Animacja przedstawia rozwiązanie w czasie dla wartości $k$ - 0.01, 0.1 oraz 0.5 $\frac{W}{m \cdot K}$.
+
+:::
+
+::: {.content-visible when-format="html"}
 
 ```{python}
 T_init=np.full((nx,nx),0.0)
@@ -549,8 +563,15 @@ plt.close()
 HTML(ani.to_jshtml())
 
 ```
+:::
+
+::: {.content-visible when-format="pdf"
 
 Zauważalna jest wyraźna zmiana w tempie postępowania dyfuzji ciepła wraz ze zmieniającym się współczynnikiem przewodnictwa. Analogiczne porównanie wykonujemy dla różnych wartości liczby Pecleta. Liczba ta wyrażona jest jako $Pe=\frac{uL}{\mu}$, gdzie $u$ jest prędkością adwekcyjną, $L$ rozmiarem siatki (w kierunku $x$ oraz $y$ taki sam - 10 mm) a $\mu$ stałą dyfuzji. Liczba Pecleta pozwala na określenie stosunku między adwekcją a dyfuzją - gdy jest ona znacznie mniejsza niż 1, oznacza to iż dominuje dyfuzja, gdy jest znacznie większa niż 1 - adwekcja, natomiast gdy jest zbliżona do 1 oba procesy zachodzą w podobnym stopniu. Porównanie dla 3 różńych liczb Pecleta - 0.1, 1 i 100 prezentuje animacja
+
+:::
+
+::: {.content-visible when-format="html"
 
 ```{python}
 
@@ -673,10 +694,17 @@ plt.close()
 HTML(ani.to_jshtml())
 
 ```
+:::
+
+::: {.content-visible when-format="pdf"
 
 Dla małej wartości liczby Pecleta zauważamy głównie proces dyfuzji cieplnej, bez zauważalnej adwekcji, natomiast dla wysokiej wartości dominuje adwekcyjne unoszenie.
 
 Ostatnim testem jest sprawdzenie rozwiązania dla rzeczywistych warunków. Poprzez dobrane wartości parametrów dyfuzji oraz prędkości unoszenia symulujemy dyfuzję cieplną podczas unoszenia masy wody w kanale wykonanym z drewna dębowego. Masa wody porusza się w kierunku osi x z prędkością $u=0.7 \frac{mm}{s}$. Parametry wody to $c_w$= 4200 $\frac{J}{kg \cdot K}$, $\rho$=1000 $\frac{kg}{m^3}$ k=0.0.6 $\frac{W}{m \cdot K}$, natomiast dla suchego drewna dębowego $c_w$= 1600 $\frac{J}{kg \cdot K}$, $\rho$=950 $\frac{kg}{m^3}$ k=0.18 $\frac{W}{m \cdot K}$.
+
+:::
+
+::: {.content-visible when-format="html"
 
 ```{python}
 
@@ -780,3 +808,4 @@ plt.close(fig)
 HTML(animation.to_jshtml())
 
 ```
+:::
